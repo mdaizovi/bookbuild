@@ -407,6 +407,7 @@ class Chapter(Translatable):
     display_title = models.BooleanField(default=True)
     # navPoint_id =  models.CharField(max_length=200, unique = True)
     playOrder = models.IntegerField(default=2, validators=[MinValueValidator(2)])
+    publish = models.BooleanField(default=True)
     intro = models.TextField(null=True, blank=True)
 
     # When and where am I going to sync src w/ actual file names?
@@ -515,6 +516,7 @@ class Section(Translatable):
 
     title = models.CharField(max_length=200)
     order = models.PositiveSmallIntegerField(null=True, blank=True)
+    publish = models.BooleanField(default=True)
     main_text = models.TextField(null=True, blank=True)
     chapter = models.ForeignKey(Chapter, on_delete=models.PROTECT)
     # Image. Can be blank/null, but I prefer not to.
@@ -584,6 +586,7 @@ class Subsection(Translatable):
 
     title = models.CharField(max_length=200, blank=True)
     order = models.PositiveSmallIntegerField(null=True, blank=True)
+    publish = models.BooleanField(default=True)
     section = models.ForeignKey(Section, on_delete=models.PROTECT)
     priority = models.PositiveSmallIntegerField(null=True, blank=True)
     category_text = models.CharField(null=True, blank=True, max_length=200)
@@ -782,6 +785,7 @@ class FooterDetail(Translatable):
     text = models.CharField(max_length=200)
     mins = models.PositiveSmallIntegerField(null=True, blank=True)
     url = models.URLField(null=True, blank=True)
+    publish = models.BooleanField(default=True)
 
     # class TranslatableMeta:
     #     fields = ['title', 'description']

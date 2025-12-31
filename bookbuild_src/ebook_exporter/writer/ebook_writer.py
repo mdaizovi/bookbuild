@@ -362,6 +362,8 @@ class EbookWriter:
     def buildNewEpub(self, thisTitle="newbook"):
         """Builds new epub
         """
+        import ipdb
+        ipdb.set_trace()
 
         # 1. Make new dir for new epub.
         book_dir = os.path.join(self.BOOK_BASE_DIR, "epub_build")
