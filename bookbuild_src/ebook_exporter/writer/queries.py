@@ -36,7 +36,9 @@ class BookQueries:
             ChapterTypeChoices.CHAPTER_CR,
             ChapterTypeChoices.CHAPTER_C,
         ]
-        base_query = book.chapter_set.filter(publish=True).exclude(chapter_type__in=exclude)
+        base_query = book.chapter_set.filter(publish=True).exclude(
+            chapter_type__in=exclude
+        )
         if order_by is not None:
             base_query = base_query.order_by(order_by)
         return base_query
@@ -63,9 +65,9 @@ class BookQueries:
         """
         return [
             x
-            for x in section.subsection_set.filter(priority__lte=4, publish=True).order_by(
-                "-priority", "order"
-            )
+            for x in section.subsection_set.filter(
+                priority__lte=4, publish=True
+            ).order_by("-priority", "order")
         ]
 
     @staticmethod
@@ -79,9 +81,9 @@ class BookQueries:
         for section in chapter.section_set.filter(publish=True):
             top5 += [
                 x
-                for x in section.subsection_set.filter(priority__gte=5, publish=True).order_by(
-                    "order"
-                )
+                for x in section.subsection_set.filter(
+                    priority__gte=5, publish=True
+                ).order_by("order")
             ]
         top5.sort(key=lambda x: nonesorter(x), reverse=True)
         return top5
@@ -92,6 +94,6 @@ class BookQueries:
 
     @staticmethod
     def get_subsection_for_chapters(chapters):
-        return Subsection.objects.filter(section__chapter__in=chapters, publish=True).order_by(
-            "title"
-        )
+        return Subsection.objects.filter(
+            section__chapter__in=chapters, publish=True
+        ).order_by("title")

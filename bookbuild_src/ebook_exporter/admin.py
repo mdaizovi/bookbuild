@@ -23,12 +23,20 @@ from .models import (
     FooterDetail,
 )
 
+
 # ===============================================================================
 class BookAdmin(TranslatableAdmin):
-    fields = ('title', ('book_type','subject','language'), 'isbn',
-            'cover', 'files', 'author', 'description'
+    fields = (
+        "title",
+        ("book_type", "subject", "language"),
+        "isbn",
+        "cover",
+        "files",
+        "author",
+        "description",
     )
     inlines = [TranslationInline]
+
 
 # ===============================================================================
 class ImageAdmin(admin.ModelAdmin):
@@ -42,17 +50,19 @@ class ImageAdmin(admin.ModelAdmin):
 
 # ===============================================================================
 class ChapterAdmin(TranslatableAdmin):
-    readonly_fields = ["chapter_url", "img_url","map_img_url"]
+    readonly_fields = ["chapter_url", "img_url", "map_img_url"]
     list_display = ("book", "title", "playOrder", "chapter_type", "publish")
     list_filter = (("book", RelatedDropdownFilter),)
     inlines = [TranslationInline]
 
+
 # ===============================================================================
 class SectionAdmin(TranslatableAdmin):
     readonly_fields = ["img_url"]
-    list_display = ("title", "chapter","publish")
+    list_display = ("title", "chapter", "publish")
     list_filter = (("chapter", RelatedDropdownFilter),)
     inlines = [TranslationInline]
+
 
 # ===============================================================================
 class FooterDetailInline(admin.TabularInline):  # or admin.StackedInline
@@ -64,12 +74,12 @@ class FooterDetailInline(admin.TabularInline):  # or admin.StackedInline
 class SubsectionAdmin(TranslatableAdmin):
     readonly_fields = ["img_url"]
     search_fields = ("title", "priority")
-    list_display = ("title", "section", "priority", "order","publish")
+    list_display = ("title", "section", "priority", "order", "publish")
     list_filter = (
         ("section", RelatedDropdownFilter),
         ("section__chapter", RelatedDropdownFilter),
     )
-    inlines = [FooterDetailInline,TranslationInline]  # Add the inline class here
+    inlines = [FooterDetailInline, TranslationInline]  # Add the inline class here
 
 
 # ===============================================================================

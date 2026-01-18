@@ -27,9 +27,14 @@ class Migration(migrations.Migration):
                 ("order", models.PositiveSmallIntegerField(blank=True, null=True)),
                 ("main_text", models.TextField(blank=True, null=True)),
             ],
-            options={"ordering": ["chapter", "order"],},
+            options={
+                "ordering": ["chapter", "order"],
+            },
         ),
-        migrations.RemoveField(model_name="chapter", name="publish",),
+        migrations.RemoveField(
+            model_name="chapter",
+            name="publish",
+        ),
         migrations.AddField(
             model_name="chapter",
             name="intro",
@@ -79,7 +84,9 @@ class Migration(migrations.Migration):
                     ),
                 ),
             ],
-            options={"ordering": ["section", "priority", "order"],},
+            options={
+                "ordering": ["section", "priority", "order"],
+            },
         ),
         migrations.AddField(
             model_name="section",

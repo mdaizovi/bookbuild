@@ -10,5 +10,8 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.RemoveField(model_name="blob", name="neighborhoods",),
+        migrations.RemoveField(
+            model_name="blob",
+            name="neighborhoods",
+        ),
     ]

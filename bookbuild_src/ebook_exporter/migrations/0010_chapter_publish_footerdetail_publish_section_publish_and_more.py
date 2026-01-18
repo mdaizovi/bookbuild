@@ -6,28 +6,28 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('ebook_exporter', '0009_alter_footerdetail_type'),
+        ("ebook_exporter", "0009_alter_footerdetail_type"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='chapter',
-            name='publish',
+            model_name="chapter",
+            name="publish",
             field=models.BooleanField(default=True),
         ),
         migrations.AddField(
-            model_name='footerdetail',
-            name='publish',
+            model_name="footerdetail",
+            name="publish",
             field=models.BooleanField(default=True),
         ),
         migrations.AddField(
-            model_name='section',
-            name='publish',
+            model_name="section",
+            name="publish",
             field=models.BooleanField(default=True),
         ),
         migrations.AddField(
-            model_name='subsection',
-            name='publish',
+            model_name="subsection",
+            name="publish",
             field=models.BooleanField(default=True),
         ),
     ]
