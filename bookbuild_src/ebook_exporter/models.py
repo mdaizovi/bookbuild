@@ -154,7 +154,6 @@ def get_matching_img_urls(
 ):
     """Return matching image URLs for a title-based pattern in a directory."""
     base_name_start = f"{title_lower_snake}{name_suffix}__"
-    print(f"Base name start: {base_name_start}")
     pattern = re.compile(
         f"{re.escape(base_name_start)}.*{re.escape(extension)}",
         re.IGNORECASE if not case_sensitive else 0,
