@@ -1,5 +1,21 @@
 <span class="anchor" id="{{component.anchor_id}}"></span>
-{% include "ebook_exporter/TG/image_snippet.html" with heading_level="h3" %}
+{% if split_images %}
+  {% if component.img_urls|length > 0 %}
+    {% with img_url=component.img_urls.0 %}
+      {% include "ebook_exporter/TG/image_snippet.html" with heading_level="h3" img_url=img_url %}
+    {% endwith %}
+  {% else %}
+    {% include "ebook_exporter/TG/image_snippet.html" with heading_level="h3" img_url=component.img_url %}
+  {% endif %}
+
+  {% if component.img_urls|length == 2 %}
+    {% with img_url=component.img_urls.1 %}
+      {% include "ebook_exporter/TG/image_snippet.html" with heading_level="h3" img_url=img_url show_text=False %}
+    {% endwith %}
+  {% endif %}
+{% else %}
+  {% include "ebook_exporter/TG/image_snippet.html" with heading_level="h3" img_url=component.img_url %}
+{% endif %}
   <!-- <p style="font-style: italic;">
     {% with text=component.footer_text|safe %}
       {{text|linebreaks}}
