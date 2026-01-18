@@ -147,6 +147,7 @@ def create_translation_instance(instance, language="de"):
 def get_matching_img_urls(
     title_lower_snake,
     image_dir,
+    matching_file_str,
     name_suffix="",
     extension=".jpg",
     case_sensitive=False,
@@ -161,16 +162,14 @@ def get_matching_img_urls(
     try:
         img_pattern_files = os.listdir(image_dir)
         matching_files = [
-            f"images{os.sep}{title_lower_snake}{os.sep}{filename}"
+            f"images{os.sep}{matching_file_str}{os.sep}{filename}"
             for filename in img_pattern_files
             if pattern.match(filename)
         ]
-        print(f"Matching files: {matching_files}")
         if return_all:
             return matching_files
         return matching_files[0] if matching_files else []
     except FileNotFoundError:
-        print(f"Image directory not found: {image_dir}")
         return []
 
 
@@ -493,9 +492,9 @@ class Chapter(Translatable):
     @property
     def img_url(self):
         name_suffix = "_title"
-        print(f"\n\nCHAPTER img url for {self}")
         return get_matching_img_urls(
             title_lower_snake=self.title_lower_snake,
+            matching_file_str=f"{self.title_lower_snake}",
             image_dir=self.image_dir,
             name_suffix=name_suffix,
         )
@@ -505,6 +504,7 @@ class Chapter(Translatable):
         name_suffix = "_title"
         return get_matching_img_urls(
             title_lower_snake=self.title_lower_snake,
+            matching_file_str=f"{self.title_lower_snake}",
             image_dir=self.image_dir,
             name_suffix=name_suffix,
             return_all=True,
@@ -569,9 +569,9 @@ class Section(Translatable):
 
     @property
     def img_url(self):
-        print(f"\n\nSECTION img url for {self}")
         return get_matching_img_urls(
             title_lower_snake=self.title_lower_snake,
+            matching_file_str=f"{self.title_lower_snake}",
             image_dir=self.image_dir,
         )
 
@@ -579,6 +579,7 @@ class Section(Translatable):
     def img_urls(self):
         return get_matching_img_urls(
             title_lower_snake=self.title_lower_snake,
+            matching_file_str=f"{self.title_lower_snake}",
             image_dir=self.image_dir,
             return_all=True,
         )
@@ -655,9 +656,9 @@ class Subsection(Translatable):
 
     @property
     def img_url(self):
-        print(f"SUBSECTION img url for {self}")
         return get_matching_img_urls(
             title_lower_snake=self.title_lower_snake,
+            matching_file_str=f"{self.section.chapter.title_lower_snake}",
             image_dir=self.image_dir,
         )
 
@@ -665,6 +666,7 @@ class Subsection(Translatable):
     def img_urls(self):
         return get_matching_img_urls(
             title_lower_snake=self.title_lower_snake,
+            matching_file_str=f"{self.section.chapter.title_lower_snake}",
             image_dir=self.image_dir,
             return_all=True,
         )
