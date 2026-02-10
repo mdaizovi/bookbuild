@@ -24,11 +24,16 @@ class Command(BaseCommand):
         )
 
         parser.add_argument(
-            "--verbose", action="store_true", help="Add if you want output on console",
+            "--verbose",
+            action="store_true",
+            help="Add if you want output on console",
         )
 
         parser.add_argument(
-            "--language", type=str, default=settings.LANGUAGE_CODE, help="Language to output the book in",
+            "--language",
+            type=str,
+            default=settings.LANGUAGE_CODE,
+            help="Language to output the book in",
         )
 
     def handle(self, *args, **options):
@@ -54,7 +59,13 @@ class Command(BaseCommand):
 
         language = options["language"]
 
-        print("--Starting to export %s in %s" % (book.title, language)) if verbose else None
-        writer = EbookWriter(language=language, book=book, get_assets=get_assets, verbose=verbose)
+        (
+            print("--Starting to export %s in %s" % (book.title, language))
+            if verbose
+            else None
+        )
+        writer = EbookWriter(
+            language=language, book=book, get_assets=get_assets, verbose=verbose
+        )
         writer.writeBook()
         print("\n\n--Finished exporting %s" % (book.title)) if verbose else None

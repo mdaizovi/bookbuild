@@ -16,6 +16,8 @@ class Migration(migrations.Migration):
             field=models.TextField(blank=True, null=True),
         ),
         migrations.AlterField(
-            model_name="blob", name="title", field=models.CharField(max_length=200),
+            model_name="blob",
+            name="title",
+            field=models.CharField(max_length=200),
         ),
     ]

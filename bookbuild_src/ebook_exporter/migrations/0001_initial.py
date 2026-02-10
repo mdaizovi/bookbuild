@@ -41,7 +41,9 @@ class Migration(migrations.Migration):
                     ),
                 ),
             ],
-            options={"ordering": ["lname", "order"],},
+            options={
+                "ordering": ["lname", "order"],
+            },
         ),
         migrations.CreateModel(
             name="Book",
@@ -96,7 +98,9 @@ class Migration(migrations.Migration):
                     models.ManyToManyField(blank=True, to="ebook_exporter.author"),
                 ),
             ],
-            options={"ordering": ["title"],},
+            options={
+                "ordering": ["title"],
+            },
         ),
         migrations.CreateModel(
             name="StaticFile",

@@ -21,6 +21,8 @@ from .model_enum import (
 from django.db import transaction  # Import transaction for atomic operations
 from translations.models import Translatable
 from translations.querysets import TranslatableQuerySet
+
+
 # MTDICT = [
 #     ("jpg", "image/jpeg"),
 #     ("html", "application/xhtml+xml"),
@@ -118,10 +120,11 @@ def standardize_text_breaks(text):
     text = text.replace(line_break, line_break * 2)
     return text
 
+
 def create_translation_instance(instance, language="de"):
     """
     Take the source instance and copies text from all translatable fields fo that instance, to have a base for replacing.
-    Example: Book obj with title can be translated. if language is 'sp' we will have an entry for sp for the obj, 
+    Example: Book obj with title can be translated. if language is 'sp' we will have an entry for sp for the obj,
     but the actual test will be text will be the same as the origional object (until someone logs in to admin and changes it)
     """
     from django.contrib.contenttypes.models import ContentType
@@ -139,6 +142,35 @@ def create_translation_instance(instance, language="de"):
                 language=language,
                 text=getattr(instance, f),
             )
+
+
+def get_matching_img_urls(
+    title_lower_snake,
+    image_dir,
+    matching_file_str,
+    name_suffix="",
+    extension=".jpg",
+    case_sensitive=False,
+    return_all=False,
+):
+    """Return matching image URLs for a title-based pattern in a directory."""
+    base_name_start = f"{title_lower_snake}{name_suffix}__"
+    pattern = re.compile(
+        f"{re.escape(base_name_start)}.*{re.escape(extension)}",
+        re.IGNORECASE if not case_sensitive else 0,
+    )
+    try:
+        img_pattern_files = os.listdir(image_dir)
+        matching_files = [
+            f"images{os.sep}{matching_file_str}{os.sep}{filename}"
+            for filename in img_pattern_files
+            if pattern.match(filename)
+        ]
+        if return_all:
+            return matching_files
+        return matching_files[0] if matching_files else []
+    except FileNotFoundError:
+        return []
 
 
 # ===============================================================================
@@ -178,8 +210,7 @@ class Author(Person):
 
 # ===============================================================================
 class StaticFile(models.Model):
-    """File such as CSS that book might need.
-    """
+    """File such as CSS that book might need."""
 
     # file type will also be the name of the dir.
     file_type = models.CharField(
@@ -194,8 +225,7 @@ class StaticFile(models.Model):
     # ---------------------------------------------------------------------------
     @property
     def relative_url(self):
-        """url to use in ebook.
-        """
+        """url to use in ebook."""
         # i thik this doesn't need os.sep?
         return self.file_type + "/" + self.filename
 
@@ -208,8 +238,7 @@ class StaticFile(models.Model):
 
 # ===============================================================================
 class Image(models.Model):
-    """Image that I need to track and give credit for.
-    """
+    """Image that I need to track and give credit for."""
 
     caption = models.CharField(max_length=200, null=True, blank=True)
     img = models.ImageField(upload_to=os.path.join("img"))
@@ -263,8 +292,7 @@ class Image(models.Model):
     # ---------------------------------------------------------------------------
     @property
     def relative_url(self):
-        """url to use in ebook.
-        """
+        """url to use in ebook."""
         last_name = self.img.name.split("/")[-1]
         return "media/" + last_name
 
@@ -292,8 +320,7 @@ class BookManager(models.Manager):
 
 # ===============================================================================
 class Book(Translatable):
-    """Should this be ABS or what?
-    """
+    """Should this be ABS or what?"""
 
     book_type = models.CharField(
         max_length=200,
@@ -328,10 +355,9 @@ class Book(Translatable):
     # objects = BookManager()
     # NOTE have to do this if you want to keep your custom manager
     objects = BookManager.from_queryset(TranslatableQuerySet)()
-  
 
     class TranslatableMeta:
-        fields = ['title', 'description']
+        fields = ["title", "description"]
 
     # ---------------------------------------------------------------------------
 
@@ -355,8 +381,7 @@ class Book(Translatable):
 
     # ---------------------------------------------------------------------------
     def slugify_title(self):
-        """sligify title so i can name file safely.
-        """
+        """sligify title so i can name file safely."""
         return slugify(self.title)
 
     # ---------------------------------------------------------------------------
@@ -389,15 +414,16 @@ class Book(Translatable):
 #
 # Categories only matter because of section. blabs should have section.
 
+
 # ===============================================================================
 class Chapter(Translatable):
     """Book components, more generally, but often specfically in form of chapters.
-        Standard order will be:
-        Cover, Copyright, and then maybe Chapter 1, or Introduction, so on and so forth
-        until maybe an index and then the back cover at the very end.
-        This is used to construct the toc.ncx as well as content.opf, so you
-        only need to specify info once.
-        Summary: ill not ALWAYS be a chapter, but will often be a chapter, so is named as such.
+    Standard order will be:
+    Cover, Copyright, and then maybe Chapter 1, or Introduction, so on and so forth
+    until maybe an index and then the back cover at the very end.
+    This is used to construct the toc.ncx as well as content.opf, so you
+    only need to specify info once.
+    Summary: ill not ALWAYS be a chapter, but will often be a chapter, so is named as such.
     """
 
     book = models.ForeignKey(Book, on_delete=models.PROTECT)
@@ -430,7 +456,7 @@ class Chapter(Translatable):
     bodyText = models.TextField(null=True, blank=True)
 
     class TranslatableMeta:
-        fields = ['title', 'intro','bodyText']
+        fields = ["title", "intro", "bodyText"]
 
     # ---------------------------------------------------------------------------
 
@@ -453,40 +479,36 @@ class Chapter(Translatable):
     def title_lower_snake(self):
         # snake case
         # & is a problem
-        #title = self.title
+        # title = self.title
         # Have to use .translations.content_object to get origional title
-        t =  self.translations.first()
+        t = self.translations.first()
         title = t.content_object.title
         return title.lower().replace(" ", "_").replace("&", "and")
 
-    def _get_img_url(self, name_suffix="", extension=".jpg", case_sensitive=False):
-        """Helper method to get image URL based on pattern matching.
-        
-        Args:
-            name_suffix: Suffix to add after title_lower_snake (e.g., "_title", "_map", or "")
-            extension: File extension (e.g., ".jpg", ".png")
-            case_sensitive: Whether pattern matching should be case sensitive
-        """
-        base_name_start = f"{self.title_lower_snake}{name_suffix}__"
-        pattern = re.compile(
-            f"{re.escape(base_name_start)}.*{re.escape(extension)}",
-            re.IGNORECASE if not case_sensitive else 0
-        )
-        image_dir = f"{settings.IMG_DIR}{os.sep}{self.title_lower_snake}"
-        try:
-            img_pattern_files = os.listdir(image_dir)
-            matching_files = [
-                f"images{os.sep}{self.title_lower_snake}{os.sep}{filename}"
-                for filename in img_pattern_files
-                if pattern.match(filename)
-            ]
-            return matching_files[0] if matching_files else []
-        except (FileNotFoundError, IndexError):
-            return []
+    @property
+    def image_dir(self):
+        return f"{settings.IMG_DIR}{os.sep}{self.title_lower_snake}"
 
     @property
     def img_url(self):
-        return self._get_img_url(name_suffix="_title", extension=".jpg")
+        name_suffix = "_title"
+        return get_matching_img_urls(
+            title_lower_snake=self.title_lower_snake,
+            matching_file_str=f"{self.title_lower_snake}",
+            image_dir=self.image_dir,
+            name_suffix=name_suffix,
+        )
+
+    @property
+    def img_urls(self):
+        name_suffix = "_title"
+        return get_matching_img_urls(
+            title_lower_snake=self.title_lower_snake,
+            matching_file_str=f"{self.title_lower_snake}",
+            image_dir=self.image_dir,
+            name_suffix=name_suffix,
+            return_all=True,
+        )
 
     @property
     def map_img_url(self):
@@ -535,40 +557,32 @@ class Section(Translatable):
     def title_lower_snake(self):
         # snake case
         # & is a problem
-        #title = self.title
+        # title = self.title
         # Have to use .translations.content_object to get origional title
-        t =  self.translations.first()
+        t = self.translations.first()
         title = t.content_object.title
         return title.lower().replace(" ", "_").replace("&", "and")
 
-    def _get_img_url(self, name_suffix="", extension=".jpg", case_sensitive=False):
-        """Helper method to get image URL based on pattern matching.
-        
-        Args:
-            name_suffix: Suffix to add after title_lower_snake (e.g., "_title", "_map", or "")
-            extension: File extension (e.g., ".jpg", ".png")
-            case_sensitive: Whether pattern matching should be case sensitive
-        """
-        base_name_start = f"{self.title_lower_snake}{name_suffix}__"
-        pattern = re.compile(
-            f"{re.escape(base_name_start)}.*{re.escape(extension)}",
-            re.IGNORECASE if not case_sensitive else 0
-        )
-        image_dir = f"{settings.IMG_DIR}{os.sep}{self.chapter.title_lower_snake}"
-        try:
-            img_pattern_files = os.listdir(image_dir)
-            matching_files = [
-                f"images{os.sep}{self.chapter.title_lower_snake}{os.sep}{filename}"
-                for filename in img_pattern_files
-                if pattern.match(filename)
-            ]
-            return matching_files[0] if matching_files else []
-        except (FileNotFoundError, IndexError):
-            return []
+    @property
+    def image_dir(self):
+        return f"{settings.IMG_DIR}{os.sep}{self.chapter.title_lower_snake}"
 
     @property
     def img_url(self):
-        return self._get_img_url(name_suffix="", extension=".jpg")
+        return get_matching_img_urls(
+            title_lower_snake=self.title_lower_snake,
+            matching_file_str=f"{self.title_lower_snake}",
+            image_dir=self.image_dir,
+        )
+
+    @property
+    def img_urls(self):
+        return get_matching_img_urls(
+            title_lower_snake=self.title_lower_snake,
+            matching_file_str=f"{self.title_lower_snake}",
+            image_dir=self.image_dir,
+            return_all=True,
+        )
 
     # ---------------------------------------------------------------------------
     class Meta:
@@ -578,7 +592,8 @@ class Section(Translatable):
         ]
 
     class TranslatableMeta:
-        fields = ['title', 'main_text']
+        fields = ["title", "main_text"]
+
 
 # # ===============================================================================
 class Subsection(Translatable):
@@ -613,9 +628,8 @@ class Subsection(Translatable):
     def __str__(self):
         return "%s" % (self.title)
 
-
     class TranslatableMeta:
-        fields = ['title', 'category_text','main_text','footer_text']
+        fields = ["title", "category_text", "main_text", "footer_text"]
 
     @property
     def anchor_id(self):
@@ -630,40 +644,32 @@ class Subsection(Translatable):
     def title_lower_snake(self):
         # snake case
         # & is a problem
-        #title = self.title
+        # title = self.title
         # Have to use .translations.content_object to get origional title
-        t =  self.translations.first()
+        t = self.translations.first()
         title = t.content_object.title
         return title.lower().replace(" ", "_").replace("&", "and")
 
-    def _get_img_url(self, name_suffix="", extension=".jpg", case_sensitive=False):
-        """Helper method to get image URL based on pattern matching.
-        
-        Args:
-            name_suffix: Suffix to add after title_lower_snake (e.g., "_title", "_map", or "")
-            extension: File extension (e.g., ".jpg", ".png")
-            case_sensitive: Whether pattern matching should be case sensitive
-        """
-        base_name_start = f"{self.title_lower_snake}{name_suffix}__"
-        pattern = re.compile(
-            f"{re.escape(base_name_start)}.*{re.escape(extension)}",
-            re.IGNORECASE if not case_sensitive else 0
-        )
-        image_dir = f"{settings.IMG_DIR}{os.sep}{self.section.chapter.title_lower_snake}"
-        try:
-            img_pattern_files = os.listdir(image_dir)
-            matching_files = [
-                f"images{os.sep}{self.section.chapter.title_lower_snake}{os.sep}{filename}"
-                for filename in img_pattern_files
-                if pattern.match(filename)
-            ]
-            return matching_files[0] if matching_files else []
-        except (FileNotFoundError, IndexError):
-            return []
+    @property
+    def image_dir(self):
+        return f"{settings.IMG_DIR}{os.sep}{self.section.chapter.title_lower_snake}"
 
     @property
     def img_url(self):
-        return self._get_img_url(name_suffix="", extension=".jpg")
+        return get_matching_img_urls(
+            title_lower_snake=self.title_lower_snake,
+            matching_file_str=f"{self.section.chapter.title_lower_snake}",
+            image_dir=self.image_dir,
+        )
+
+    @property
+    def img_urls(self):
+        return get_matching_img_urls(
+            title_lower_snake=self.title_lower_snake,
+            matching_file_str=f"{self.section.chapter.title_lower_snake}",
+            image_dir=self.image_dir,
+            return_all=True,
+        )
 
     def parse_footer_text(self):
         if not self.footer_text:
@@ -729,6 +735,7 @@ class Subsection(Translatable):
             "order",
         ]
 
+
 #     # ---------------------------------------------------------------------------
 #     def download_image(self):
 #         if not self.recipe_img_url:
@@ -776,7 +783,9 @@ class Subsection(Translatable):
 
 class FooterDetail(Translatable):
 
-    subsection = models.ForeignKey(Subsection, on_delete=models.CASCADE, related_name="footer_details")
+    subsection = models.ForeignKey(
+        Subsection, on_delete=models.CASCADE, related_name="footer_details"
+    )
     type = models.CharField(
         max_length=7,
         choices=FooterDetailChoices.CHOICES,
@@ -792,7 +801,7 @@ class FooterDetail(Translatable):
 
     def __str__(self):
         return "%s" % (self.text)
-    
+
     @property
     def icon_img_png(self):
         # if self.type not in [FooterDetailChoices.WEB, FooterDetailChoices.GOOGLE_MAPS]:

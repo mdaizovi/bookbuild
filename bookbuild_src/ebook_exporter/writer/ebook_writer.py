@@ -64,7 +64,10 @@ class EbookWriter:
                 for section in BookQueries.get_all_chapter_sections(chapter):
                     subsections = BookQueries.get_section_list_subsections(section)
                     sections.append(
-                        {"obj": section, "subsections": subsections,}
+                        {
+                            "obj": section,
+                            "subsections": subsections,
+                        }
                     )
                 ctx.update({"sections": sections})
 
@@ -171,7 +174,7 @@ class EbookWriter:
     # -------------------------------------------------------------------------------
     def __init__(self, language, book=None, get_assets=False, verbose=False):
         self.language = language
-        self.book = BookQueries.get_book(pk=book.id or 1,language=language)
+        self.book = BookQueries.get_book(pk=book.id or 1, language=language)
 
         self.CSS_SNIPPET = ""
         for f in BookQueries.get_all_files(book=self.book):
@@ -215,8 +218,7 @@ class EbookWriter:
 
     # -------------------------------------------------------------------------------
     def writeOPF(self):
-        """Writes content.opf based on Chapter data from db
-        """
+        """Writes content.opf based on Chapter data from db"""
         spinelist = ["cover"]
 
         opf_str = """<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>\
@@ -236,16 +238,10 @@ class EbookWriter:
             "type",
             "rights",
         ]:
-            value = str(self.metaDataDict.get(attr)) if self.metaDataDict.get(attr) else ""
-            opf_str += (
-                "<dc:"
-                + attr
-                + ">"
-                + html.escape(value)
-                + "</dc:"
-                + attr
-                + ">"
+            value = (
+                str(self.metaDataDict.get(attr)) if self.metaDataDict.get(attr) else ""
             )
+            opf_str += "<dc:" + attr + ">" + html.escape(value) + "</dc:" + attr + ">"
         opf_str += "<meta content='cover-image' name='cover'/></metadata>"
 
         opf_str += "<manifest><item href='toc.ncx' id='ncx' media-type='application/x-dtbncx+xml'/>"
@@ -257,7 +253,7 @@ class EbookWriter:
         }.items():
             this_index = 0
             this_dir = os.path.join(self.BOOK_BASE_DIR, "Add2Epub", "OEBPS", dirname)
-            
+
             # Recursively walk the directory to get all files, preserving nested paths
             files_to_process = []
             for root, dirs, files in os.walk(this_dir):
@@ -265,11 +261,11 @@ class EbookWriter:
                     # Get relative path from this_dir to the file
                     rel_path = os.path.relpath(os.path.join(root, f), this_dir)
                     files_to_process.append(rel_path)
-            
+
             for f in files_to_process:
                 this_index += 1
                 # Use forward slashes for the href path (EPUB standard)
-                href_path = f.replace(os.sep, '/')
+                href_path = f.replace(os.sep, "/")
                 opf_str += (
                     "<item href='OEBPS/"
                     + dirname
@@ -319,10 +315,10 @@ class EbookWriter:
         with open(self.OPF_FILE, "w") as opf:
             opf.write(opf_str)
         print("done writing opf") if self.verbose else None
+
     # -------------------------------------------------------------------------------
     def writeTOC(self):
-        """Writes toc.ncx based on Chapter data from db
-        """
+        """Writes toc.ncx based on Chapter data from db"""
 
         toc_str = """<?xml version="1.0" encoding="UTF-8"?>\
         <!DOCTYPE ncx PUBLIC "-//NISO//DTD ncx 2005-1//EN"\
@@ -335,7 +331,9 @@ class EbookWriter:
         <meta name="dtb:maxPageNumber" content=""/> -->\
         </head>"""
 
-        toc_str += "<docTitle><text>" + html.escape(self.book.title) + "</text></docTitle>"
+        toc_str += (
+            "<docTitle><text>" + html.escape(self.book.title) + "</text></docTitle>"
+        )
         toc_str += "<navMap>"
 
         toc_str += "<navPoint id='navPoint-1' playOrder='1'>"
@@ -350,7 +348,9 @@ class EbookWriter:
                 + str(c.playOrder)
                 + "'>"
             )
-            toc_str += "<navLabel><text>" + html.escape(str(c.title)) + "</text></navLabel>"
+            toc_str += (
+                "<navLabel><text>" + html.escape(str(c.title)) + "</text></navLabel>"
+            )
             toc_str += "<content src='" + str(c.src) + "'/></navPoint>"
 
         toc_str += "</navMap></ncx>"
@@ -360,10 +360,7 @@ class EbookWriter:
 
     # -------------------------------------------------------------------------------
     def buildNewEpub(self, thisTitle="newbook"):
-        """Builds new epub
-        """
-        import ipdb
-        ipdb.set_trace()
+        """Builds new epub"""
 
         # 1. Make new dir for new epub.
         book_dir = os.path.join(self.BOOK_BASE_DIR, "epub_build")

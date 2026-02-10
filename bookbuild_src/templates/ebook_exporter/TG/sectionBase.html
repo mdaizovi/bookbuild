@@ -39,7 +39,7 @@
 
   {% for sub in top5 %}
     {% with component=sub %}
-      {% include "ebook_exporter/TG/subsection_snippet.html" with heading_level="h3" %}
+      {% include "ebook_exporter/TG/subsection_snippet.html" with heading_level="h3" split_images=True %}
     {% endwith %}
   {% endfor %}
 
@@ -50,7 +50,7 @@
     <h1>{{ section.title }}</h1>
    
   {% with component=section %}
-    {% include "ebook_exporter/TG/image_snippet.html" with heading_level="h2" %}
+    {% include "ebook_exporter/TG/image_snippet.html" with heading_level="h2" img_url=component.img_url %}
   {% endwith %}
 
     {% for sub in section.subsections %}
