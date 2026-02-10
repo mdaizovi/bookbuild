@@ -11,6 +11,8 @@
   {% endif %}
 </div>
 
+
+
 {% if show_text == False %}
 {% else %}
   {% with text=component.main_text|safe %}
@@ -23,7 +25,6 @@
   <div>
   {% endif %}
     {{  text|linebreaks }}
-    </div>
   {% endwith %}
 {% endif %}
 
