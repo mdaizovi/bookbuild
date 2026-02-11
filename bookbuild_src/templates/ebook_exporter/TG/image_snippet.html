@@ -1,12 +1,12 @@
 <div style="page-break-inside: avoid; -webkit-page-break-inside: avoid;">
   {% if img_url|length > 0 %}
-    <img class="full-page-img" style="padding-top: 0.75em; margin-bottom: 1.25em;" src="{{ img_url }}"/>
+    <img alt="" class="full-page-img" style="padding-top: 0.75em; margin-bottom: 1.25em;" src="{{ img_url }}"/>
   {% endif %}
 
   {% if show_text == False %}
   {% else %}
     <{{ heading_level|default:"h3" }}>
-      <span class="line dark-blue">{{ component.title|safe }}</span>
+      <span class="line dark-blue">{{ component.title}}</span>
     </{{ heading_level|default:"h3" }}>
   {% endif %}
 </div>
@@ -15,14 +15,12 @@
 
 {% if show_text == False %}
 {% else %}
-  {% with text=component.main_text|safe %}
+  {% with text=component.main_text %}
   {% if component.category_text %}
   <span class = "dark-blue" style = "display: inline;">
     {{ component.category_text|upper }}
   </span>
-  <div style = "margin-top:-1em;">
-  {% else %}
-  <div>
+  <div style = "margin-top:-1em;"></div>
   {% endif %}
     {{  text|linebreaks }}
   {% endwith %}

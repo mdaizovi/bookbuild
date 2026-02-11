@@ -204,7 +204,7 @@ class EbookWriter:
         self.metaDataDict = {
             # This data is used to create both toc.ncx and content.opf
             "title": self.book.title,
-            "identifier": self.book.isbn or self.book.title,
+            "identifier": self.book.isbn or "isbn-000-0-000-00000-0",
             "creator": self.book.author_string,
             # "publisher": "Team Kaffeeklatsch",
             "date": time.strftime("%Y-%m-%d"),
@@ -242,6 +242,12 @@ class EbookWriter:
                 str(self.metaDataDict.get(attr)) if self.metaDataDict.get(attr) else ""
             )
             opf_str += "<dc:" + attr + ">" + html.escape(value) + "</dc:" + attr + ">"
+        
+        if self.book.isbn:
+            opf_str += "<dc:identifier id='bookid'>" + html.escape(self.book.isbn) + "</dc:identifier>"
+        else:
+            opf_str += "<dc:identifier id='bookid'>" + "isbn-000-0-000-00000-0" + "</dc:identifier>"
+
         opf_str += "<meta content='cover-image' name='cover'/></metadata>"
 
         opf_str += "<manifest><item href='toc.ncx' id='ncx' media-type='application/x-dtbncx+xml'/>"
@@ -249,7 +255,7 @@ class EbookWriter:
         for dirname, media_type in {
             "css": "text/css",
             "fonts": "application/vnd.ms-opentype",
-            "images": "image/jpeg",
+            "images": "image/jpeg"
         }.items():
             this_index = 0
             this_dir = os.path.join(self.BOOK_BASE_DIR, "Add2Epub", "OEBPS", dirname)
@@ -263,8 +269,15 @@ class EbookWriter:
                     files_to_process.append(rel_path)
 
             for f in files_to_process:
+                if f.endswith(".DS_Store"):
+                    continue
                 this_index += 1
                 # Use forward slashes for the href path (EPUB standard)
+                if f.lower().endswith(".png"):
+                    declared_media_type = "image/png"
+                else:
+                    declared_media_type = media_type
+
                 href_path = f.replace(os.sep, "/")
                 opf_str += (
                     "<item href='OEBPS/"
@@ -275,7 +288,7 @@ class EbookWriter:
                     + dirname[0]
                     + str(this_index)
                     + "' media-type='"
-                    + media_type
+                    + declared_media_type
                     + "'/>"
                 )
 

@@ -1,7 +1,8 @@
 import boto3
 import errno
 import os
-from shutil import copy, copytree, ignore_patterns, make_archive, rmtree
+import zipfile
+from shutil import copy, copytree, ignore_patterns, rmtree
 from django.conf import settings
 
 
@@ -32,7 +33,31 @@ def cleanUp(files_to_delete=[], folders_to_delete=[]):
 
 
 def compress(newBookDir, book_dir):
-    make_archive(newBookDir, "zip", book_dir)
+    zip_path = f"{newBookDir}.zip"
+    mimetype_path = os.path.join(book_dir, "mimetype")
+
+    with zipfile.ZipFile(zip_path, "w") as zipf:
+        # EPUB spec: mimetype must be first and uncompressed.
+        if os.path.exists(mimetype_path):
+            zipf.write(
+                mimetype_path,
+                "mimetype",
+                compress_type=zipfile.ZIP_STORED,
+            )
+
+        for root, dirs, files in os.walk(book_dir):
+            dirs.sort()
+            files.sort()
+            for filename in files:
+                full_path = os.path.join(root, filename)
+                if full_path == mimetype_path:
+                    continue
+                arcname = os.path.relpath(full_path, book_dir)
+                zipf.write(
+                    full_path,
+                    arcname,
+                    compress_type=zipfile.ZIP_DEFLATED,
+                )
 
 
 def download_images_from_aws(verbose=False):

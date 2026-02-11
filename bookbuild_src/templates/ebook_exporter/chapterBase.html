@@ -1,7 +1,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
   <head>
-    <meta content="text/html; charset=utf-8" charset="utf-8" http-equiv="Content-Type"/>
-    <title>{{ book.title|safe }}</title>
+    <meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+    <title>{{ book.title}}</title>
     {{ CSS_SNIPPET|safe }}
     <!-- <meta content="urn:uuid:" name="Adept.expected.resource"/> -->
   </head>
@@ -9,18 +9,21 @@
   <body>
     {% if chapter.display_title %}
       <p class="bm-title">
-        <span class="line">{{ chapter.title|safe }}</span>
+        <span class="line">{{ chapter.title}}</span>
       </p>
-      <hr>
+      <hr/>
     {% endif %}
 
     {% if chapter.intro %}
       <p>
-        {{ chapter.intro|safe }}
+        {{ chapter.intro }}
       </p>
-      <hr>
+      <hr/>
     {% endif %}
 
-    {{ chapter.bodyText|safe }}
+    {% autoescape off %}
+      {{ chapter.bodyText|safe }}
+    {% endautoescape %}
+
   </body>
 </html>
