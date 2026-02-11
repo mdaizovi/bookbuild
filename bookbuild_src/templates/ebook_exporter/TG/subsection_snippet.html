@@ -25,7 +25,7 @@
   {% for f in component.footer_details.all %}
   <span>
     {% if f.icon_img_png %}
-      <img src="{{ f.icon_img_png }}" style = "height: 1em;"/>
+      <img alt="" src="{{ f.icon_img_png }}" style = "height: 1em;"/>
     {% endif %}
 
     {% if f.url %}
@@ -34,6 +34,6 @@
       {{ f.text }}
     {% endif %}
   </span>
-  <br>
+  <br/>
   {% endfor %}
 </div>

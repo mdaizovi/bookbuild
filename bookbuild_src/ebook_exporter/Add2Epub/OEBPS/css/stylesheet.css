@@ -2684,7 +2684,6 @@ background-size: cover;
   bottom:0;
   position: relative;
 }
-}
 .small-page-img {
   width:100%;
 }
@@ -2743,26 +2742,6 @@ img.contributor-credit {
   height: 10em;
   padding: 1em;
 }
-
-.social-bkg {
-  background-size: 2em;
-  background-repeat: no-repeat;
-  z-index: 1;
-  background-position: center;
-}
-.facebook-bkg {
-  background-image: url(images/facebook.jpg);
-}
-.instagram-bkg {
-  background-image: url(images/instagram.jpg);
-}
-.twitter-bkg {
-  background-image: url(images/twitter.jpg);
-}
-.youtube-bkg {
-  background-image: url(images/youtube.jpg);
-}
-
 .full-center {
   width: 100%;
 }

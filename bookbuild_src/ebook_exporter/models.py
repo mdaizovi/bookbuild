@@ -155,8 +155,10 @@ def get_matching_img_urls(
 ):
     """Return matching image URLs for a title-based pattern in a directory."""
     base_name_start = f"{title_lower_snake}{name_suffix}__"
+    # Allow matching even if base name contains apostrophes not present in filename.
+    normalized_base = re.sub(r"[\'’]", "", base_name_start)
     pattern = re.compile(
-        f"{re.escape(base_name_start)}.*{re.escape(extension)}",
+        f"{re.escape(normalized_base)}.*{re.escape(extension)}",
         re.IGNORECASE if not case_sensitive else 0,
     )
     try:
@@ -164,7 +166,7 @@ def get_matching_img_urls(
         matching_files = [
             f"images{os.sep}{matching_file_str}{os.sep}{filename}"
             for filename in img_pattern_files
-            if pattern.match(filename)
+            if pattern.match(re.sub(r"[\'’]", "", filename))
         ]
         if return_all:
             return matching_files

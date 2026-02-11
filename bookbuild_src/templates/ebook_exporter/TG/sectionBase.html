@@ -1,40 +1,40 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
   <meta content="text/html; charset=UTF-8" http-equiv="Content-Type"/>
-  <title>{{ book.title|safe }}</title>
+  <title>{{ book.title }}</title>
   {{ CSS_SNIPPET|safe }} 
 </head>
 
 <body>
-
+<div>
   {% if chapter.display_title %}
     <p class="Chapter-Title">
-      <span class="line">{{ chapter.title|safe }}</span>
+      <span class="line">{{ chapter.title }}</span>
     </p>  
-    <hr>
+    <hr/>
   {% endif %}
 
   {% if chapter.intro %}
-    <p>
+
       {% with text=chapter.intro|safe %}
         {{text|linebreaks}}
       {% endwith %}
-    </p>
-    <hr>
+
+    <hr/>
   {% endif %}
 
   {% if chapter.img_url|length > 0 %}
-    <img class="full-page-img" src="{{ chapter.img_url }}"/>
+    <img alt="" class="full-page-img" src="{{ chapter.img_url }}"/>
   {% endif %}
   
 
   {% if chapter.bodyText %}
     <p>
-      {% with text=chapter.bodyText|safe %}
-        {{text|linebreaks}}
-      {% endwith %}
+      {% autoescape off %}
+        {{ chapter.bodyText|linebreaks }}
+      {% endautoescape %}
     </p>
-    <hr>
+    <hr/>
   {% endif %}
 
   {% for sub in top5 %}
@@ -59,15 +59,16 @@
       {% endwith %}
     {% endfor %}
 
-  <hr>
+  <hr/>
   <div class="page-end"></div>
 {% endfor %}
 
 
 {% if chapter.map_img_url|length > 0 %}
-  <img class="full-page-img" src="{{ chapter.map_img_url }}"/>
+  <img alt="" class="full-page-img" src="{{ chapter.map_img_url }}"/>
 {% endif %}
 
 
+</div>
 </body>
 </html>
