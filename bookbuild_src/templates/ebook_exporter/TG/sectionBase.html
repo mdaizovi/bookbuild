@@ -15,11 +15,11 @@
   {% endif %}
 
   {% if chapter.intro %}
-    <p>
+
       {% with text=chapter.intro|safe %}
         {{text|linebreaks}}
       {% endwith %}
-    </p>
+
     <hr/>
   {% endif %}
 

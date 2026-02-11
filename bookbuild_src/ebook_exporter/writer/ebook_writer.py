@@ -25,7 +25,7 @@ from .queries import BookQueries
 # venvironment\Scripts\activate
 # python manage.py export_ebook --book 1
 
-
+DEFAULT_ISBN = "isbn-000-0-000-00000-0"
 # ===============================================================================
 class EbookWriter:
 
@@ -204,7 +204,7 @@ class EbookWriter:
         self.metaDataDict = {
             # This data is used to create both toc.ncx and content.opf
             "title": self.book.title,
-            "identifier": self.book.isbn or "isbn-000-0-000-00000-0",
+            "identifier": self.book.isbn or DEFAULT_ISBN,
             "creator": self.book.author_string,
             # "publisher": "Team Kaffeeklatsch",
             "date": time.strftime("%Y-%m-%d"),
@@ -219,7 +219,8 @@ class EbookWriter:
     # -------------------------------------------------------------------------------
     def writeOPF(self):
         """Writes content.opf based on Chapter data from db"""
-        spinelist = ["cover"]
+        # Spine must reference XHTML content only (not images).
+        spinelist = []
 
         opf_str = """<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>\
                 <package xmlns="http://www.idpf.org/2007/opf" xmlns:dc="http://purl.org/dc/elements/1.1/" unique-identifier="bookid" version="2.0">"""
@@ -246,9 +247,9 @@ class EbookWriter:
         if self.book.isbn:
             opf_str += "<dc:identifier id='bookid'>" + html.escape(self.book.isbn) + "</dc:identifier>"
         else:
-            opf_str += "<dc:identifier id='bookid'>" + "isbn-000-0-000-00000-0" + "</dc:identifier>"
+            opf_str += "<dc:identifier id='bookid'>" + DEFAULT_ISBN + "</dc:identifier>"
 
-        opf_str += "<meta content='cover-image' name='cover'/></metadata>"
+        opf_str += "<meta content='cover' name='cover'/></metadata>"
 
         opf_str += "<manifest><item href='toc.ncx' id='ncx' media-type='application/x-dtbncx+xml'/>"
 
@@ -269,7 +270,7 @@ class EbookWriter:
                     files_to_process.append(rel_path)
 
             for f in files_to_process:
-                if f.endswith(".DS_Store"):
+                if f.endswith(".DS_Store") or f.endswith("cover.jpg"):
                     continue
                 this_index += 1
                 # Use forward slashes for the href path (EPUB standard)
@@ -299,7 +300,7 @@ class EbookWriter:
         opf_str += (
             "<item href='OEBPS/"
             + cover_filename
-            + "' id = 'cover-image' media-type='image/jpeg'/>"
+            + "' id = 'cover' media-type='image/jpeg'/>"
         )
 
         # incude cover html
@@ -332,17 +333,22 @@ class EbookWriter:
     # -------------------------------------------------------------------------------
     def writeTOC(self):
         """Writes toc.ncx based on Chapter data from db"""
-
+        if self.book.isbn:
+            isbn = self.book.isbn
+        else:
+            isbn = DEFAULT_ISBN
         toc_str = """<?xml version="1.0" encoding="UTF-8"?>\
         <!DOCTYPE ncx PUBLIC "-//NISO//DTD ncx 2005-1//EN"\
         "http://www.daisy.org/z3986/2005/ncx-2005-1.dtd">\
         <ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">\
         <head>\
-        <meta name="dtb:uid" content="ISBN:"/>\
+        <meta name="dtb:uid" content="X-X-X-X-X"/>\
         <meta name="dtb:depth" content="1"/>\
         <!-- <meta name="dtb:totalPageCount" content=""/>\
         <meta name="dtb:maxPageNumber" content=""/> -->\
         </head>"""
+        toc_str = toc_str.replace("X-X-X-X-X", f"{isbn}")
+
 
         toc_str += (
             "<docTitle><text>" + html.escape(self.book.title) + "</text></docTitle>"
