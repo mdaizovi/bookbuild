@@ -2,3 +2,55 @@
 {
 color:#00426a;
 }
+
+/*
+ * Keep each tip as one unbreakable block. Prefer starting a tip on a
+ * fresh page over splitting body text from its address/footer.
+ */
+.tip-block,
+.section-lead-block {
+  page-break-inside: avoid !important;
+  break-inside: avoid-page !important;
+  -webkit-column-break-inside: avoid !important;
+}
+
+.tip-entry {
+  page-break-inside: avoid !important;
+  break-inside: avoid-page !important;
+  -webkit-column-break-inside: avoid !important;
+  margin-bottom: 1em;
+}
+
+/* Footer/address lines must not detach from the tip body. */
+.tip-footer {
+  page-break-inside: avoid !important;
+  break-inside: avoid-page !important;
+  -webkit-column-break-inside: avoid !important;
+  page-break-before: avoid !important;
+  break-before: avoid-page !important;
+  margin-top: 0.5em;
+}
+
+.tip-content {
+  page-break-after: avoid !important;
+  break-after: avoid-page !important;
+}
+
+h1.section-start {
+  page-break-before: always;
+  break-before: page;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  page-break-after: avoid;
+  break-after: avoid-page;
+}
+
+/* Fallback when a block is too tall for one page and must break. */
+.tip-block p,
+.tip-block li,
+.tip-entry p,
+.tip-entry li {
+  orphans: 4;
+  widows: 4;
+}

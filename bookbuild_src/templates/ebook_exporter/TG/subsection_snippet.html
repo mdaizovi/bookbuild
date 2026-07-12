@@ -1,3 +1,5 @@
+<article class="tip-entry">
+<div class="tip-block">
 <span class="anchor" id="{{component.anchor_id}}"></span>
 {% if split_images %}
   {% if component.img_urls|length > 0 %}
@@ -16,24 +18,21 @@
 {% else %}
   {% include "ebook_exporter/TG/image_snippet.html" with heading_level="h3" img_url=component.img_url %}
 {% endif %}
-  <!-- <p style="font-style: italic;">
-    {% with text=component.footer_text|safe %}
-      {{text|linebreaks}}
-    {% endwith %}
-  </p>    -->
-<div>
-  {% for f in component.footer_details.all %}
-  <span>
-    {% if f.icon_img_png %}
-      <img alt="" src="{{ f.icon_img_png }}" style = "height: 1em;"/>
-    {% endif %}
 
+{% if component.footer_details.all %}
+<p class="tip-footer">
+  {% for f in component.footer_details.all %}
+    {% if f.icon_img_png %}
+      <img alt="" src="{{ f.icon_img_png }}" style="height: 1em; vertical-align: middle;"/>
+    {% endif %}
     {% if f.url %}
-      <a href="{{f.url}}">{{ f.text }}</a>
+      <a href="{{ f.url }}">{{ f.text }}</a>
     {% else %}
       {{ f.text }}
     {% endif %}
-  </span>
-  <br/>
+    {% if not forloop.last %}<br/>{% endif %}
   {% endfor %}
+</p>
+{% endif %}
 </div>
+</article>

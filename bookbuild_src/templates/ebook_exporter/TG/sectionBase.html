@@ -46,12 +46,13 @@
 
   {% for section in sections %}
     <span class="anchor"></span>
-    <div class="page1"></div>
-    <h1>{{ section.title }}</h1>
-   
+    <h1 class="section-title{% if not forloop.first %} section-start{% endif %}">{{ section.title }}</h1>
+
+  <div class="section-lead-block">
   {% with component=section %}
     {% include "ebook_exporter/TG/image_snippet.html" with heading_level="h2" img_url=component.img_url %}
   {% endwith %}
+  </div>
 
     {% for sub in section.subsections %}
       {% with component=sub %}
@@ -60,7 +61,6 @@
     {% endfor %}
 
   <hr/>
-  <div class="page-end"></div>
 {% endfor %}
 
 
