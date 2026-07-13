@@ -147,6 +147,14 @@ LANGUAGES = (
 USE_I18N = True
 USE_TZ = True
 
+# When True, admin hides default-language fields from the editable form and shows
+# them read-only for translators. Set TRANSLATOR_ADMIN_MODE=1 in .env to enable.
+TRANSLATOR_ADMIN_MODE = env.bool("TRANSLATOR_ADMIN_MODE", default=False)
+
+# Which translation language to show in admin when translator mode is on (e.g. en).
+# Change this when starting work on a new language.
+TRANSLATOR_TARGET_LANGUAGE = env("TRANSLATOR_TARGET_LANGUAGE", default="en")
+
 TIME_ZONE = "UTC"
 
 # Static files (CSS, JavaScript, Images)
