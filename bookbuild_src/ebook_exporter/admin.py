@@ -6,10 +6,6 @@ from django_admin_listfilter_dropdown.filters import (
 )
 from translations.admin import TranslatableAdmin, TranslationInline
 
-# for image
-# from django.contrib.admin.widgets import AdminFileWidget
-# from django.utils.translation import ugettext as _
-# from django.utils.safestring import mark_safe
 from ordered_model.admin import OrderedModelAdmin
 
 from .models import (
@@ -22,10 +18,15 @@ from .models import (
     Subsection,
     FooterDetail,
 )
+from .translator_admin import (
+    TranslatorAdminMixin,
+    add_source_display_methods,
+    translator_mode_enabled,
+)
 
 
 # ===============================================================================
-class BookAdmin(TranslatableAdmin):
+class BookAdmin(TranslatorAdminMixin, TranslatableAdmin):
     fields = (
         "title",
         ("book_type", "subject", "language"),
@@ -35,6 +36,7 @@ class BookAdmin(TranslatableAdmin):
         "author",
         "description",
     )
+    list_display = ("title", "book_type", "saved_at")
     inlines = [TranslationInline]
 
 
@@ -49,49 +51,50 @@ class ImageAdmin(admin.ModelAdmin):
 
 
 # ===============================================================================
-class ChapterAdmin(TranslatableAdmin):
+class ChapterAdmin(TranslatorAdminMixin, TranslatableAdmin):
     readonly_fields = ["chapter_url", "img_url", "map_img_url"]
-    list_display = ("book", "title", "playOrder", "chapter_type", "publish")
+    list_display = ("book", "title", "playOrder", "chapter_type", "publish", "saved_at")
     list_filter = (("book", RelatedDropdownFilter),)
     inlines = [TranslationInline]
 
 
 # ===============================================================================
-class SectionAdmin(TranslatableAdmin):
+class SectionAdmin(TranslatorAdminMixin, TranslatableAdmin):
     readonly_fields = ["img_url"]
-    list_display = ("title", "chapter", "publish")
+    list_display = ("title", "chapter", "publish", "saved_at")
     list_filter = (("chapter", RelatedDropdownFilter),)
     inlines = [TranslationInline]
 
 
 # ===============================================================================
-class FooterDetailInline(admin.TabularInline):  # or admin.StackedInline
+class FooterDetailInline(admin.TabularInline):
     model = FooterDetail
-    extra = 1  # Number of empty forms to display
+    extra = 1
 
 
 # ===============================================================================
-class SubsectionAdmin(TranslatableAdmin):
+class SubsectionAdmin(TranslatorAdminMixin, TranslatableAdmin):
     readonly_fields = ["img_url"]
     search_fields = ("title", "priority")
-    list_display = ("title", "section", "priority", "order", "publish")
+    list_display = ("title", "section", "priority", "order", "publish", "saved_at")
     list_filter = (
         ("section", RelatedDropdownFilter),
         ("section__chapter", RelatedDropdownFilter),
     )
-    inlines = [FooterDetailInline, TranslationInline]  # Add the inline class here
+    inlines = [FooterDetailInline, TranslationInline]
 
 
 # ===============================================================================
 
-# These admins should be put back someday
+if translator_mode_enabled():
+    add_source_display_methods(BookAdmin, Book)
+    add_source_display_methods(ChapterAdmin, Chapter)
+    add_source_display_methods(SectionAdmin, Section)
+    add_source_display_methods(SubsectionAdmin, Subsection)
+
 admin.site.register(Author)
 admin.site.register(Book, BookAdmin)
 admin.site.register(Chapter, ChapterAdmin)
 admin.site.register(Section, SectionAdmin)
 admin.site.register(Subsection, SubsectionAdmin)
 admin.site.register(StaticFile)
-# admin.site.register(Image, ImageAdmin)
-
-# These models don't exist right not
-# admin.site.register(Contributor)
