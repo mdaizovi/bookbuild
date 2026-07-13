@@ -17,16 +17,13 @@ BOOK_SCOPE_FILTERS = {
     "Chapter": lambda book_id: {"book_id": book_id},
     "Section": lambda book_id: {"chapter__book_id": book_id},
     "Subsection": lambda book_id: {"section__chapter__book_id": book_id},
-    "FooterDetail": lambda book_id: {
-        "subsection__section__chapter__book_id": book_id
-    },
 }
 
 
 class Command(BaseCommand):
     help = (
         "Copy current translatable field values into Translation records "
-        "for a secondary language (e.g. store German source text under 'de')."
+        "for a secondary language. Does not modify the main model fields."
     )
 
     def add_arguments(self, parser):

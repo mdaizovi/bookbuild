@@ -35,6 +35,7 @@ class BookAdmin(TranslatableAdmin):
         "author",
         "description",
     )
+    list_display = ("title", "book_type", "saved_at")
     inlines = [TranslationInline]
 
 
@@ -51,7 +52,7 @@ class ImageAdmin(admin.ModelAdmin):
 # ===============================================================================
 class ChapterAdmin(TranslatableAdmin):
     readonly_fields = ["chapter_url", "img_url", "map_img_url"]
-    list_display = ("book", "title", "playOrder", "chapter_type", "publish")
+    list_display = ("book", "title", "playOrder", "chapter_type", "publish", "saved_at")
     list_filter = (("book", RelatedDropdownFilter),)
     inlines = [TranslationInline]
 
@@ -59,7 +60,7 @@ class ChapterAdmin(TranslatableAdmin):
 # ===============================================================================
 class SectionAdmin(TranslatableAdmin):
     readonly_fields = ["img_url"]
-    list_display = ("title", "chapter", "publish")
+    list_display = ("title", "chapter", "publish", "saved_at")
     list_filter = (("chapter", RelatedDropdownFilter),)
     inlines = [TranslationInline]
 
@@ -74,7 +75,7 @@ class FooterDetailInline(admin.TabularInline):  # or admin.StackedInline
 class SubsectionAdmin(TranslatableAdmin):
     readonly_fields = ["img_url"]
     search_fields = ("title", "priority")
-    list_display = ("title", "section", "priority", "order", "publish")
+    list_display = ("title", "section", "priority", "order", "publish", "saved_at")
     list_filter = (
         ("section", RelatedDropdownFilter),
         ("section__chapter", RelatedDropdownFilter),

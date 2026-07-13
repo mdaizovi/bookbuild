@@ -23,6 +23,13 @@ from translations.models import Translatable
 from translations.querysets import TranslatableQuerySet
 
 
+class BookbuildTranslatable(Translatable):
+    saved_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        abstract = True
+
+
 # MTDICT = [
 #     ("jpg", "image/jpeg"),
 #     ("html", "application/xhtml+xml"),
@@ -321,7 +328,7 @@ class BookManager(models.Manager):
 
 
 # ===============================================================================
-class Book(Translatable):
+class Book(BookbuildTranslatable):
     """Should this be ABS or what?"""
 
     book_type = models.CharField(
@@ -418,7 +425,7 @@ class Book(Translatable):
 
 
 # ===============================================================================
-class Chapter(Translatable):
+class Chapter(BookbuildTranslatable):
     """Book components, more generally, but often specfically in form of chapters.
     Standard order will be:
     Cover, Copyright, and then maybe Chapter 1, or Introduction, so on and so forth
@@ -536,7 +543,7 @@ class Chapter(Translatable):
 
 # Category / Section becomes this
 # # ===============================================================================
-class Section(Translatable):
+class Section(BookbuildTranslatable):
 
     title = models.CharField(max_length=200)
     order = models.PositiveSmallIntegerField(null=True, blank=True)
@@ -598,7 +605,7 @@ class Section(Translatable):
 
 
 # # ===============================================================================
-class Subsection(Translatable):
+class Subsection(BookbuildTranslatable):
     """Formerly Blob"""
 
     title = models.CharField(max_length=200, blank=True)
