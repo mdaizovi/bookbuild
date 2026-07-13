@@ -631,7 +631,7 @@ class Subsection(Translatable):
         return "%s" % (self.title)
 
     class TranslatableMeta:
-        fields = ["title", "category_text", "main_text", "footer_text"]
+        fields = ["title", "category_text", "main_text"]
 
     @property
     def anchor_id(self):
@@ -783,7 +783,7 @@ class Subsection(Translatable):
 #         return recipe_url
 
 
-class FooterDetail(Translatable):
+class FooterDetail(models.Model):
 
     subsection = models.ForeignKey(
         Subsection, on_delete=models.CASCADE, related_name="footer_details"
@@ -797,9 +797,6 @@ class FooterDetail(Translatable):
     mins = models.PositiveSmallIntegerField(null=True, blank=True)
     url = models.URLField(null=True, blank=True)
     publish = models.BooleanField(default=True)
-
-    # class TranslatableMeta:
-    #     fields = ['title', 'description']
 
     def __str__(self):
         return "%s" % (self.text)
